@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import AppShell from "./components/AppShell";
+import CinematicPostProcessing from "./components/CinematicPostProcessing";
 import AuthGate from "./components/AuthGate";
 import { CaseProvider } from "./lib/CaseContext";
 import Welcome from "./pages/Welcome"; import DemoSetup from "./pages/DemoSetup"; import Connect from "./pages/Connect"; import EvidenceDrop from "./pages/EvidenceDrop"; import Reconstruction from "./pages/Reconstruction"; import TheIncident from "./pages/TheIncident"; import FinancialGraph from "./pages/FinancialGraph"; import HumanWitness from "./pages/HumanWitness"; import Exposure from "./pages/Exposure"; import RecoveryCommand from "./pages/RecoveryCommand"; import RecoveryPacket from "./pages/RecoveryPacket"; import Audit from "./pages/Audit"; import ChaosLab from "./pages/ChaosLab";
@@ -47,6 +48,7 @@ export default function App() {
   return (
     <CaseProvider>
       <BrowserRouter>
+        <CinematicPostProcessing />
         <RouteTree />
       </BrowserRouter>
     </CaseProvider>
