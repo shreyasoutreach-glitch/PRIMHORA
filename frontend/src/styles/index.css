@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer base {
-  html { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; background:#070611; }
+  html { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; background:#08090C; }
   body { @apply bg-graphite text-text_primary font-ui; font-size:14px; letter-spacing:-0.01em; }
   ::selection { background:#8b5cf6; color:#fff; }
   button,input,select { font:inherit; }
