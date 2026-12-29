@@ -17,4 +17,42 @@ function RouteTree() {
         <AuthGate>
           <Routes>
             <Route path="/app" element={<SaaS/>}/>
-            <Route path="/app/incidents" element={<SaaSInc¶»§q«^
+            <Route path="/app/incidents" element={<SaaSIncidents/>}/>
+            <Route path="/app/incidents/:id" element={<SaaSIncident/>}/>
+            <Route path="/app/data-sources" element={<SaaSDataSources/>}/>
+            <Route path="/app/team" element={<SAASTeam/>}/>
+          </Routes>
+        </AuthGate>
+      ) : (
+        <Routes>
+          <Route path="/" element={<Welcome/>}/>
+          <Route path="/demo/setup" element={<DemoSetup/>}/>
+          <Route path="/connect" element={<Connect/>}/>
+          <Route path="/evidence" element={<EvidenceDrop/>}/>
+          <Route path="/reconstruction" element={<Reconstruction/>}/>
+          <Route path="/incident" element={<TheIncident/>}/>
+          <Route path="/graph" element={<FinancialGraph/>}/>
+          <Route path="/witness" element={<HumanWitness/>}/>
+          <Route path="/exposure" element={<Exposure/>}/>
+          <Route path="/recovery" element={<RecoveryCommand/>}/>
+          <Route path="/recovery/packet" element={<RecoveryPacket/>}/>
+          <Route path="/audit" element={<Audit/>}/>
+          <Route path="/chaos-lab" element={<ChaosLab/>}/>
+        </Routes>
+      )}
+    </AppShell>
+  );
+}
+
+export default function App() {
+  return (
+    <CaseProvider>
+      <BrowserRouter>
+        <React.Suspense fallback={null}>
+          <CinematicPostProcessing />
+        </React.Suspense>
+        <RouteTree />
+      </BrowserRouter>
+    </CaseProvider>
+  );
+}
