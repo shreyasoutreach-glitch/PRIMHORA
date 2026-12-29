@@ -14,9 +14,12 @@ import { BlendFunction, ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 
 /**
- * A tiny, non-interactive WebGL atmosphere layer. The React/HTML application
- * remains outside the composer so typography, tables and controls stay crisp.
- * Bloom is isolated to the emissive geometry in this scene.
+ * Cinematic atmosphere for PRIMHORA.
+ *
+ * This deliberately lives on its own transparent WebGL canvas. The product
+ * interface is DOM-rendered, so its text, tables, charts and controls remain
+ * pixel-sharp instead of being rasterised through the post-processing chain.
+ * Bloom therefore affects only the two deliberately emissive scene accents.
  */
 
 function RendererGrade() {
@@ -44,21 +47,30 @@ function RendererGrade() {
 function ScrollFocalPlane({ scrollRef }: { scrollRef: React.RefObject<number> }) {
   const dofRef = useRef<any>(null);
 
-  useFrame(({ clock }) => {
-    // The focus distance follows the active scroll position smoothly. A slow
-    // oscillation is deliberately avoided: the focal plane should feel stable.
+  useFrame(() => {
     const scroll = scrollRef.current ?? 0;
-    const target = THREE.MathUtils.clamp(1.8 + scroll * 2.4, 1.8, 4.2);
-    if (dofRef.current?.target) {
-      dofRef.current.target.position.z = -target;
+    const target = THREE.MathUtils.clamp(2.2 + scroll * 1.6, 2.2, 3.8);
+
+    // postprocessing's DepthOfField effect exposes its bokeh material through
+    // the underlying effect; changing focusDistance keeps the focal plane
+    // responsive without moving the DOM or camera.
+    const effect = dofRef.current?.effect;
+    const material = effect?.bokehMaterial;
+    if (material?.uniforms?.focusDistance) {
+      const current = material.uniforms.focusDistance.value;
+      material.uniforms.focusDistance.value = THREE.MathUtils.damp(
+        current,
+        target / 100,
+        5,
+        1 / 60
+      );
     }
-    void clock;
   });
 
   return (
     <DepthOfField
       ref={dofRef}
-      focusDistance={0.018}
+      focusDistance={0.035}
       focalLength={0.04}
       bokehScale={3.0}
       height={480}
@@ -67,27 +79,14 @@ function ScrollFocalPlane({ scrollRef }: { scrollRef: React.RefObject<number> })
 }
 
 function AtmosphereScene({ scrollRef }: { scrollRef: React.RefObject<number> }) {
-  const edgeMaterial = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        color: new THREE.Color("#08090C"),
-        transparent: true,
-        opacity: 0.001,
-        depthWrite: false,
-      }),
-    []
-  );
+  const edgeAberration = useMemo(() => new THREE.Vector2(0.0006, 0.0006), []);
 
   return (
     <>
       <RendererGrade />
       <ambientLight intensity={0.12} />
-      <mesh position={[0, 0, -2]}>
-        <sphereGeometry args={[1.1, 48, 48]} />
-        <meshBasicMaterial color="#08090C" transparent opacity={0} />
-      </mesh>
 
-      {/* Sparse emissive accents are the only bloom sources. */}
+      {/* Emissive intensity deliberately clears the bloom threshold of 1.1. */}
       <mesh position={[1.6, 0.8, -1.5]}>
         <icosahedronGeometry args={[0.22, 2]} />
         <meshStandardMaterial
@@ -111,7 +110,6 @@ function AtmosphereScene({ scrollRef }: { scrollRef: React.RefObject<number> }) 
       </mesh>
 
       <EffectComposer multisampling={0}>
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         <HueSaturation
           blendFunction={BlendFunction.NORMAL}
           hue={0}
@@ -131,14 +129,13 @@ function AtmosphereScene({ scrollRef }: { scrollRef: React.RefObject<number> }) 
         />
         <ChromaticAberration
           blendFunction={BlendFunction.NORMAL}
-          offset={new THREE.Vector2(0.0006, 0.0006)}
+          offset={edgeAberration}
           radialModulation
           modulationOffset={0.35}
         />
         <Vignette eskil={false} offset={0.25} darkness={0.55} />
         <ScrollFocalPlane scrollRef={scrollRef} />
       </EffectComposer>
-      <primitive object={edgeMaterial} dispose={null} />
     </>
   );
 }
