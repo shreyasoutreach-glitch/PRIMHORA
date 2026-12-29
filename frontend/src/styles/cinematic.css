@@ -1,7 +1,7 @@
 /*
  * Cinematic treatment for PRIMHORA.
- * A dedicated WebGL layer gets optical post-processing. The DOM workspace is
- * deliberately not placed in a CSS filter/composer, preserving readable data.
+ * The WebGL accents are a transparent, non-interactive overlay. App content
+ * remains DOM-rendered and sharp; only the ambience sits above the interface.
  */
 :root {
   --cinematic-shadow-black: #08090C;
@@ -21,10 +21,9 @@ body {
 .cinematic-atmosphere {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 2;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.42;
   contain: strict;
 }
 
@@ -32,28 +31,40 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  opacity: 0.30;
 }
 
-/* Keep app content above the atmospheric canvas and completely sharp. */
+/* A restrained edge falloff keeps the requested vignette visible over DOM UI. */
+.cinematic-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    transparent 48%,
+    rgba(8, 9, 12, 0.55) 100%
+  );
+  pointer-events: none;
+}
+
+/* Keep every app surface above/below the canvas only by its own stacking order. */
 #root > *:not(.cinematic-atmosphere) {
   position: relative;
   z-index: 1;
 }
 
-/* Lift only the deepest site backgrounds without recolouring the palette. */
 body {
   background-color: #08090C;
 }
 
-/* Keep the atmospheric layer subtle on small devices and low-motion settings. */
 @media (max-width: 700px) {
-  .cinematic-atmosphere {
-    opacity: 0.24;
+  .cinematic-atmosphere canvas {
+    opacity: 0.22;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cinematic-atmosphere {
-    opacity: 0.16;
+  .cinematic-atmosphere canvas {
+    opacity: 0.14;
   }
 }
